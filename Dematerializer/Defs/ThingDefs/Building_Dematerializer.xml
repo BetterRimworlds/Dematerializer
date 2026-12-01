@@ -50,12 +50,12 @@
         </costList>
         <constructionSkillPrerequisite>15</constructionSkillPrerequisite>
         <hasInteractionCell>False</hasInteractionCell>
-        <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
         <designationCategory>Misc</designationCategory>
         <staticSunShadowHeight>0.75</staticSunShadowHeight>
         <leaveResourcesWhenKilled>true</leaveResourcesWhenKilled>
         <placeWorkers>
             <li>BetterRimworlds.Dematerializer.Placeworker_OnlyOneDematerializer</li>
+            <li>BetterRimworlds.Dematerializer.PlaceWorker_DematerializerTerrain</li>
         </placeWorkers>
         <inspectorTabs>
             <li>BetterRimworlds.Dematerializer.ITab_DematerializerBuffer</li><!--Contents tab: Good call, sumghai-->
