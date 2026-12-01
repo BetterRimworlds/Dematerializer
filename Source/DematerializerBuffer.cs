@@ -45,9 +45,8 @@ public class DematerializerBuffer : ThingOwner<Thing>, IList<Thing>
 
     public void Init()
     {
-        this.calculateStoredMass();
+        this.RecalculateStoredMass();
         Log.Warning("Total stored mass: " + this.storedMass + " kg");
-        this.SetRequiredDematerializerPower();
     }
 
 
@@ -58,6 +57,7 @@ public class DematerializerBuffer : ThingOwner<Thing>, IList<Thing>
 
     private void calculateStoredMass()
     {
+        this.storedMass = 0;
         foreach (var thing in this.InnerListForReading)
         {
             float mass = this.findThingMass(thing);
@@ -65,6 +65,12 @@ public class DematerializerBuffer : ThingOwner<Thing>, IList<Thing>
             // Log.Message("Thing (" + thing.def.defName + ") = " + mass + " kg");
             this.storedMass += mass;
         }
+    }
+
+    public void RecalculateStoredMass()
+    {
+        this.calculateStoredMass();
+        this.SetRequiredDematerializerPower();
     }
 
     public float GetStoredMass()
