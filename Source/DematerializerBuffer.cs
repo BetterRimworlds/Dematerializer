@@ -80,38 +80,40 @@ public class DematerializerBuffer : ThingOwner<Thing>, IList<Thing>
 
     public override bool TryAdd(Thing item, bool canMergeWithExistingStacks = true)
     {
-        this.storedMass += this.findThingMass(item);
-        Log.Warning("Item Mass: " + this.findThingMass(item) + " kg");
-        Log.Warning("Total Storaged Mass: " + this.storedMass + " kg");
-        this.SetRequiredDematerializerPower();
-
-        // Increase the maxStacks size for every Pawn, as they don't affect the dispersion area.
-        // if (item is Pawn)
-        // {
-        //     ++this.maxStacks;
-        // }
-
-        if (item is Pawn pawn)
-        {
-            ++this.maxStacks;
-        }
-        else
-        {
-            if (this.InnerListForReading.Count >= this.maxStacks)
-            {
-                return false;
-            }
-        }
-
-        // Clear its existing Holder (the actual Stargate).
-        item.holdingOwner = null;
-        if (!base.TryAdd(item, canMergeWithExistingStacks))
+        if (item == null || item.Destroyed || item.holdingOwner != null)
         {
             return false;
         }
 
-        item.DeSpawn();
+        bool isPawn = item is Pawn;
+        if (isPawn)
+        {
+            // Pawns don't count toward the buffer's stack limit.
+            ++this.maxStacks;
+        }
+        else if (this.Count >= this.maxStacks)
+        {
+            return false;
+        }
 
+        // The merge can change the incoming stack count or consume it entirely.
+        float mass = this.findThingMass(item);
+        if (!base.TryAdd(item, canMergeWithExistingStacks))
+        {
+            if (isPawn)
+            {
+                --this.maxStacks;
+            }
+            return false;
+        }
+
+        if (item.Spawned)
+        {
+            item.DeSpawn();
+        }
+
+        this.storedMass += mass;
+        this.SetRequiredDematerializerPower();
         return true;
     }
 
