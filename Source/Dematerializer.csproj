@@ -92,10 +92,6 @@
       <Private>False</Private>
     </Reference>
 
-    <Reference Include="0Harmony">
-      <HintPath>$(RimWorldInstall)/Mods/Harmony/Current/Assemblies/0Harmony.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
 
   <ItemGroup Condition=" '$(RimWorldVersion)' == '1.7' ">
@@ -114,10 +110,6 @@
       <Private>False</Private>
     </Reference>
 
-    <Reference Include="0Harmony">
-      <HintPath>$(RimWorldInstall)/Mods/Harmony/1.7/Assemblies/0Harmony.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
 
 </Project>
