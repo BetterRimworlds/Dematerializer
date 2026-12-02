@@ -23,6 +23,7 @@ namespace BetterRimworlds.Dematerializer;
 class Building_Dematerializer : Building, IThingHolder
 {
     const int ADDITION_DISTANCE = 3;
+    const string TELEPORT_FIELD_LABEL = "Teleport Field";
 
     public bool PoweringUp = true;
 
@@ -87,10 +88,10 @@ class Building_Dematerializer : Building, IThingHolder
         // this.power = new CompPowerTrader();
 
         Log.Warning("Found some things in the Dematerializer's buffer: " + this.dematerializedBuffer.Count);
-        var foundTeleportArea = Find.CurrentMap.areaManager.GetLabeled("Teleport Field");
+        var foundTeleportArea = Find.CurrentMap.areaManager.GetLabeled(TELEPORT_FIELD_LABEL);
         if (foundTeleportArea is null)
         {
-            foundTeleportArea = new Area_Allowed(map.areaManager, "Teleport Field");
+            foundTeleportArea = new Area_Allowed(map.areaManager, TELEPORT_FIELD_LABEL);
             Find.CurrentMap.areaManager.AllAreas.Add(foundTeleportArea);
         }
 
@@ -152,11 +153,11 @@ class Building_Dematerializer : Building, IThingHolder
     }
     public override void TickRare()
     {
-        var foundTeleportArea = Find.CurrentMap.areaManager.GetLabeled("Teleport Field");
+        var foundTeleportArea = Find.CurrentMap.areaManager.GetLabeled(TELEPORT_FIELD_LABEL);
         if (foundTeleportArea is null)
         {
             this.teleportArea.Delete();
-            this.teleportArea = new Area_Allowed(this.currentMap.areaManager, "Teleport Field");
+            this.teleportArea = new Area_Allowed(this.currentMap.areaManager, TELEPORT_FIELD_LABEL);
             Find.CurrentMap.areaManager.AllAreas.Add(this.teleportArea);
         }
 
@@ -270,7 +271,7 @@ class Building_Dematerializer : Building, IThingHolder
         {
             Command_Action act = new Command_Action();
             //act.action = () => Designator_Deconstruct.DesignateDeconstruct(this);
-            act.action = () => this.Rematerialize();
+            act.action = () => this.BeginRematerializeTargeting();
             act.icon = UI_GATE_IN;
             act.defaultLabel = "Materialize";
             act.defaultDesc = "Materialize";
@@ -340,11 +341,11 @@ class Building_Dematerializer : Building, IThingHolder
                 #endif
 
                 this.teleportArea.Delete();
-                this.teleportArea = new Area_Allowed(this.currentMap.areaManager, "Teleport Field");
+                this.teleportArea = new Area_Allowed(this.currentMap.areaManager, TELEPORT_FIELD_LABEL);
                 Find.CurrentMap.areaManager.AllAreas.Add(this.teleportArea);
             }
 
-            //this.teleportArea = new Area_Allowed(this.currentMap.areaManager, "Teleport Field");
+            //this.teleportArea = new Area_Allowed(this.currentMap.areaManager, TELEPORT_FIELD_LABEL);
             //this.teleportArea.areaManager.AllAreas.Clear();
             // Find.CurrentMap.areaManager.AllAreas.Add(this.teleportArea);
         }
@@ -354,7 +355,29 @@ class Building_Dematerializer : Building, IThingHolder
         }
     }
 
-    public virtual bool Rematerialize()
+    private void BeginRematerializeTargeting()
+    {
+        if (!this.dematerializedBuffer.Any())
+        {
+            Messages.Message("WARNING: The Stargate buffer was empty!!", MessageTypeDefOf.ThreatBig);
+            return;
+        }
+
+        TargetingParameters targetingParams = new TargetingParameters
+        {
+            canTargetLocations = true,
+        };
+
+        Find.Targeter.BeginTargeting(targetingParams, target =>
+        {
+            if (target.IsValid && target.Cell.InBounds(this.currentMap))
+            {
+                this.Rematerialize(target.Cell);
+            }
+        });
+    }
+
+    public virtual bool Rematerialize(IntVec3 dropCell)
     {
         /* Tuple<int, List<Thing>> **/
         var recallData = this.dematerializedBuffer.ToList();
@@ -373,7 +396,7 @@ class Building_Dematerializer : Building, IThingHolder
             {
                 // If it's just a teleport, destroy the thing first...
                 // Log.Warning("a1: is offworld? " + offworldEvent + " | Stargate Buffer count: " + this.stargateBuffer.Count);
-                wasPlaced = GenPlace.TryPlaceThing(currentThing, this.Position + new IntVec3(0, 0, -2),
+                wasPlaced = GenPlace.TryPlaceThing(currentThing, dropCell,
                     this.currentMap, ThingPlaceMode.Near);
                 // Readd the unplaced Thing into the stargateBuffer.
                 if (!wasPlaced)
@@ -393,13 +416,16 @@ class Building_Dematerializer : Building, IThingHolder
             }
         }
 
+        this.dematerializedBuffer.RecalculateStoredMass();
         recallData.Clear();
 
         // Tell the MapDrawer that here is something that's changed
         #if RIMWORLD12 || RIMWORLD13 || RIMWORLD14
         Find.CurrentMap.mapDrawer.MapMeshDirty(Position, MapMeshFlag.Things, true, false);
+        Find.CurrentMap.mapDrawer.MapMeshDirty(dropCell, MapMeshFlag.Things, true, false);
         #else
         Find.CurrentMap.mapDrawer.MapMeshDirty(Position, MapMeshFlagDefOf.Things, true, false);
+        Find.CurrentMap.mapDrawer.MapMeshDirty(dropCell, MapMeshFlagDefOf.Things, true, false);
         #endif
 
 
