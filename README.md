@@ -22,6 +22,15 @@ When solar storms occur, the Dematerializer is fully powered by the solar wind.
 * **[2025-03-15 12:14:12 CDT]** Misc. fixes.
 * **[2025-03-15 12:18:30 CDT]** Ported to .NET v9.0 and C# v10.0.
 
+**v2.0.0: 2026-12-01**
+
+* **[2026-12-01 12:31:08 COT]** Added support for RimWorld v1.6 and v1.7.
+* **[2026-12-01 12:32:04 COT]** Added project agent notes.
+* **[2026-12-01 12:57:47 COT]** Added target cursor selection for rematerialization.
+* **[2026-12-01 14:51:12 COT]** Allowed the Dematerializer to be built on shallow water.
+* **[2026-12-01 17:57:48 COT]** Fixed despawning stacks consumed by the Dematerializer.
+
+
 ## Better Rimworlds Stargate Mods
 
 1. [**Stargate**](https://github.com/BetterRimworlds/Stargate) — Send Pawns and Items to other Savegames on the same computer.
